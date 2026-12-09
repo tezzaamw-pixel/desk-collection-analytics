@@ -7838,7 +7838,8 @@ function computeWeeklyAgentRanking(rows, metricKey, limit) {
       if (!wkRows.length) return null;
       const s = summarizeRows(wkRows);
       const val = s[metricKey] || 0;
-      if (val <= 0) return null;
+      // Agent yg ada datanya minggu itu tapi nilainya 0 tetap ditampilkan (di bawah,
+      // tanpa medali) supaya daftar agent lengkap & kelihatan siapa yg belum bayar.
       return { ag, val, _rows: wkRows, namaAkun: wkRows[0].namaAkun || '', tl: wkRows[0].teamLeader || '' };
     }).filter(Boolean);
     entries.sort((a,b) => b.val - a.val);
@@ -7855,6 +7856,8 @@ function computeWeeklyAgentRanking(rows, metricKey, limit) {
 // modern — makanya comparator di sini cuma return 0 kalau lama-statusnya sama.
 function _weeklySortLamaBottom(entries, bsmRotasiInfo) {
   return entries.slice().sort((a, b) => {
+    const aZero = a.val === 0 ? 1 : 0, bZero = b.val === 0 ? 1 : 0;
+    if (aZero !== bZero) return aZero - bZero;
     const aLama = bsmRotasiInfo[a.ag] && bsmRotasiInfo[a.ag].status === 'lama' ? 1 : 0;
     const bLama = bsmRotasiInfo[b.ag] && bsmRotasiInfo[b.ag].status === 'lama' ? 1 : 0;
     return aLama - bLama;
@@ -8012,9 +8015,9 @@ function renderBsmWeekly() {
       ? entries.map((e, idx) => {
           const lama = isLama(e.ag);
           return `<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--border);font-size:11.5px;${lama?'opacity:.5':''}">
-            <span style="width:22px;flex-shrink:0;text-align:center">${medal(idx)}</span>
+            <span style="width:22px;flex-shrink:0;text-align:center">${e.val>0?medal(idx):'–'}</span>
             ${nameCellHtml(e.ag, e.namaAkun)}
-            <span style="font-weight:700;color:var(--accent);flex-shrink:0">${fmtMetric(metricDef, e.val)}</span>
+            <span style="font-weight:700;color:${e.val>0?'var(--accent)':'#dc2626'};flex-shrink:0">${fmtMetric(metricDef, e.val)}</span>
           </div>`;
         }).join('')
       : `<div style="padding:14px;text-align:center;color:var(--text3);font-size:11px">Tidak ada data</div>`;
@@ -8912,9 +8915,9 @@ function renderAppsWeekly() {
       ? entries.map((e, idx) => {
           const lama = isLama(e.ag);
           return `<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--border);font-size:11.5px;${lama?'opacity:.5':''}">
-            <span style="width:22px;flex-shrink:0;text-align:center">${medal(idx)}</span>
+            <span style="width:22px;flex-shrink:0;text-align:center">${e.val>0?medal(idx):'–'}</span>
             ${nameCellHtml(e.ag)}
-            <span style="font-weight:700;color:var(--accent);flex-shrink:0">${fmtMetric(metricDef, e.val)}</span>
+            <span style="font-weight:700;color:${e.val>0?'var(--accent)':'#dc2626'};flex-shrink:0">${fmtMetric(metricDef, e.val)}</span>
           </div>`;
         }).join('')
       : `<div style="padding:14px;text-align:center;color:var(--text3);font-size:11px">Tidak ada data</div>`;
