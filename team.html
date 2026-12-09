@@ -2890,11 +2890,14 @@ function _buildBsmBucketNav(spv, activeBucket, activeAplikasi) {
   if (!nav) return;
   // Get all buckets for this SPV from allRows
   const allSpvRows = spvAgentDataCache[spv]||[];
-  const multiApp = spvHasMultiApp(allSpvRows);
+  // Hanya bucket dari aplikasi/project yang sedang dibuka (mis. Summary PINJAMIN tidak
+  // menampilkan bucket KREDITOK walau SPV-nya sama).
+  const multiApp = false;
   const seen = new Set();
   const combos = [];
   allSpvRows.forEach(r=>{
     if(!r.bucket) return;
+    if((r.aplikasi||'') !== (activeAplikasi||'')) return;
     const key = bkKeyOf(r.aplikasi, r.bucket);
     if(seen.has(key)) return;
     seen.add(key);
